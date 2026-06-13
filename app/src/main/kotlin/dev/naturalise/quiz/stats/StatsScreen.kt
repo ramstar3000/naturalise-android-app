@@ -1,0 +1,98 @@
+package dev.naturalise.quiz.stats
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.naturalise.quiz.data.StatsStore
+
+@Composable
+fun StatsScreen(statsStore: StatsStore) {
+    val stats by statsStore.stats.collectAsStateWithLifecycle(initialValue = null)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 28.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Stats",
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+
+        val s = stats
+        val accuracyPct = if (s != null && s.roundsPlayed > 0) {
+            (s.roundsCorrect * 100) / s.roundsPlayed
+        } else 0
+
+        StatsCard(
+            sectionLabel = "Endless",
+            rows = listOf(
+                "Personal best" to (s?.personalBest ?: 0).toString(),
+                "Rounds played" to (s?.roundsPlayed ?: 0).toString(),
+                "Accuracy" to "$accuracyPct%",
+                "Top streak" to (s?.topStreak ?: 0).toString(),
+            ),
+        )
+
+        StatsCard(
+            sectionLabel = "Daily",
+            rows = listOf(
+                "Best daily score" to (s?.daily?.bestScore ?: 0).toString(),
+                "Days played" to (s?.daily?.playedCount ?: 0).toString(),
+                "Last result" to lastResult(s?.daily?.lastCompletedDate, s?.daily?.lastCompletedScore),
+            ),
+        )
+    }
+}
+
+private fun lastResult(date: String?, score: Int?): String =
+    if (date == null) "—" else "$score on $date"
+
+@Composable
+private fun StatsCard(sectionLabel: String, rows: List<Pair<String, String>>) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 22.dp, vertical = 20.dp)) {
+            Text(
+                sectionLabel.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(14.dp))
+            rows.forEachIndexed { i, (label, value) ->
+                if (i > 0) Box(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+    }
+}

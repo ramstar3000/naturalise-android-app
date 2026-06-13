@@ -1,5 +1,12 @@
 package dev.naturalise.quiz.quiz
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,11 +43,20 @@ import dev.naturalise.quiz.data.Source
 fun QuizScreen(vm: QuizViewModel) {
     val state by vm.ui.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        when (val s = state) {
-            is QuizUi.Loading -> Loading()
-            is QuizUi.Error -> ErrorBox(s.message)
-            is QuizUi.Question -> Question(s, onGuess = vm::guess)
-            is QuizUi.Reveal -> RevealView(s, onNext = vm::next)
+        AnimatedContent(
+            targetState = state,
+            transitionSpec = {
+                (fadeIn(tween(280)) + slideInVertically(tween(320)) { it / 24 }) togetherWith
+                    fadeOut(tween(180)) + slideOutVertically(tween(220)) { -it / 24 }
+            },
+            label = "quiz-state",
+        ) { s ->
+            when (s) {
+                is QuizUi.Loading -> Loading()
+                is QuizUi.Error -> ErrorBox(s.message)
+                is QuizUi.Question -> Question(s, onGuess = vm::guess)
+                is QuizUi.Reveal -> RevealView(s, onNext = vm::next)
+            }
         }
     }
 }
@@ -71,7 +87,7 @@ private fun Question(s: QuizUi.Question, onGuess: (Source) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .padding(horizontal = 28.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         TopBar(streak = s.streak, sessionScore = s.sessionScore, personalBest = s.personalBest)
@@ -81,15 +97,21 @@ private fun Question(s: QuizUi.Question, onGuess: (Source) -> Unit) {
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(36.dp))
             TopicPill(s.item.topic)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
             Text(
                 "Human, or AI?",
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Read the passage. Pick the source.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
             PassageCard(s.item.bodyText)
         }
 
@@ -138,12 +160,19 @@ private fun PassageCard(body: String) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
-        )
+        Column(Modifier.padding(horizontal = 22.dp, vertical = 22.dp)) {
+            Text(
+                "“",
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                modifier = Modifier.padding(bottom = 0.dp),
+            )
+            Text(
+                body,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
