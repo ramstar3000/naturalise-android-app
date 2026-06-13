@@ -4,8 +4,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Flattened mirror of the TS ProvenanceSchema in packages/core. For HUMAN items,
- * the meaningful fields are author/work/sourceUrl. For AI items, model/recipe.
- * Each field is nullable so the reveal screen can render whichever fields exist.
+ * the meaningful fields are author/work/sourceUrl. For AI items, model/recipe,
+ * plus the optional dominantTellId + evidence used by the v0.3 reveal card.
  */
 @Serializable
 data class Provenance(
@@ -15,4 +15,6 @@ data class Provenance(
     val sourceUrl: String? = null,
     val model: String? = null,
     val recipe: String? = null,
+    val dominantTellId: String? = null,
+    val evidence: List<String> = emptyList(),
 )

@@ -23,18 +23,30 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.naturalise.quiz.data.Provenance
 import dev.naturalise.quiz.data.Source
+import dev.naturalise.quiz.data.Tell
+import dev.naturalise.quiz.quiz.AiTellCard
+import dev.naturalise.quiz.share.WordleCard
 
 @Composable
-fun DailyScreen(vm: DailyViewModel, onBack: () -> Unit) {
+fun DailyScreen(
+    vm: DailyViewModel,
+    onBack: () -> Unit,
+    onOpenTell: (String) -> Unit = {},
+) {
     val state by vm.ui.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = state) {
@@ -42,7 +54,12 @@ fun DailyScreen(vm: DailyViewModel, onBack: () -> Unit) {
             is DailyUi.Error -> CenteredMessage(s.message, onBack)
             is DailyUi.AlreadyDone -> AlreadyDone(s, onBack)
             is DailyUi.Question -> Question(s, onGuess = vm::guess)
-            is DailyUi.Reveal -> Reveal(s, onNext = vm::next)
+            is DailyUi.Reveal -> Reveal(
+                s = s,
+                tellLookup = vm::tellFor,
+                onLearnMore = onOpenTell,
+                onNext = vm::next,
+            )
             is DailyUi.Summary -> Summary(s, onBack)
         }
     }
@@ -69,11 +86,12 @@ private fun CenteredMessage(msg: String, onBack: () -> Unit) {
 
 @Composable
 private fun AlreadyDone(s: DailyUi.AlreadyDone, onBack: () -> Unit) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(20.dp))
             Text("Done today.", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(8.dp))
@@ -82,16 +100,31 @@ private fun AlreadyDone(s: DailyUi.AlreadyDone, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (s.correctness.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                WordleGrid(s.correctness)
+            }
         }
-        Button(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth().height(58.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) { Text("Back to home", style = MaterialTheme.typography.titleMedium) }
+        Column(Modifier.fillMaxWidth()) {
+            if (s.correctness.isNotEmpty()) {
+                Button(
+                    onClick = { WordleCard.share(context, s.date, s.score, s.correctness) },
+                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) { Text("Share result", style = MaterialTheme.typography.titleMedium) }
+                Spacer(Modifier.height(10.dp))
+            }
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) { Text("Back to home", style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }
 
@@ -123,7 +156,16 @@ private fun Question(s: DailyUi.Question, onGuess: (Source) -> Unit) {
 }
 
 @Composable
-private fun Reveal(s: DailyUi.Reveal, onNext: () -> Unit) {
+private fun Reveal(
+    s: DailyUi.Reveal,
+    tellLookup: suspend (String?) -> Tell?,
+    onLearnMore: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    val tellId = s.item.provenance.dominantTellId.takeIf { s.item.source == Source.AI }
+    var tell by remember(s.item.id) { mutableStateOf<Tell?>(null) }
+    LaunchedEffect(s.item.id) { tell = tellLookup(tellId) }
+
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -144,6 +186,14 @@ private fun Reveal(s: DailyUi.Reveal, onNext: () -> Unit) {
                     )
                 }
             }
+            tell?.let { t ->
+                Spacer(Modifier.height(20.dp))
+                AiTellCard(
+                    tell = t,
+                    evidence = s.item.provenance.evidence,
+                    onLearnMore = { onLearnMore(t.id) },
+                )
+            }
             Spacer(Modifier.height(20.dp))
             ProvenanceCard(s.item.provenance)
         }
@@ -162,11 +212,12 @@ private fun Reveal(s: DailyUi.Reveal, onNext: () -> Unit) {
 
 @Composable
 private fun Summary(s: DailyUi.Summary, onBack: () -> Unit) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(20.dp))
             Text(
                 if (s.isPersonalBest) "New personal best." else "Daily complete.",
@@ -179,16 +230,43 @@ private fun Summary(s: DailyUi.Summary, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(28.dp))
+            WordleGrid(s.correctness)
         }
-        Button(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth().height(58.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) { Text("Back to home", style = MaterialTheme.typography.titleMedium) }
+        Column(Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { WordleCard.share(context, s.date, s.score, s.correctness) },
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) { Text("Share result", style = MaterialTheme.typography.titleMedium) }
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) { Text("Back to home", style = MaterialTheme.typography.titleMedium) }
+        }
+    }
+}
+
+@Composable
+private fun WordleGrid(correctness: List<Boolean>) {
+    val correctColor = MaterialTheme.colorScheme.primary
+    val wrongColor = MaterialTheme.colorScheme.error
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        correctness.forEach { isCorrect ->
+            Box(
+                Modifier
+                    .size(width = 24.dp, height = 28.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (isCorrect) correctColor else wrongColor),
+            )
+        }
     }
 }
 

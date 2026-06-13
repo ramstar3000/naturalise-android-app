@@ -103,7 +103,14 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: inflated abstract nouns + tapestry metaphor"
+      "recipe": "blatant-ai: inflated abstract nouns + tapestry metaphor",
+      "dominantTellId": "tapestry_cluster",
+      "evidence": [
+        "life's tapestry is woven from countless threads of possibility",
+        "at its core, is a profound recognition that",
+        "navigate uncertainty with grace",
+        "opportunity for transformative growth"
+      ]
     }
   },
   {
@@ -114,7 +121,13 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: balanced ABAB quatrain on a feelings prompt"
+      "recipe": "blatant-ai: balanced ABAB quatrain on a feelings prompt",
+      "dominantTellId": "inflated_symbolism",
+      "evidence": [
+        "a quiet ember in the chest",
+        "a whispered song that lingers in the night",
+        "shadows dim the light"
+      ]
     }
   },
   {
@@ -125,7 +138,13 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: motivational LinkedIn voice"
+      "recipe": "blatant-ai: motivational LinkedIn voice",
+      "dominantTellId": "negative_parallelism",
+      "evidence": [
+        "not just about reaching the destination — it's about embracing the journey",
+        "embracing the journey, learning from every step, and continuously evolving",
+        "the best version of yourself"
+      ]
     }
   },
   {
@@ -136,7 +155,13 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: opening-paragraph romance cliché"
+      "recipe": "blatant-ai: opening-paragraph romance cliché",
+      "dominantTellId": "inflated_symbolism",
+      "evidence": [
+        "enveloping her like a warm embrace",
+        "in that fleeting moment",
+        "an inexplicable connection that would change her life forever"
+      ]
     }
   },
   {
@@ -147,7 +172,13 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: seasonal imagery + personification"
+      "recipe": "blatant-ai: seasonal imagery + personification",
+      "dominantTellId": "passive_voice_distance",
+      "evidence": [
+        "autumn's gentle embrace is laid",
+        "Whispering secrets of seasons past",
+        "a world that cannot last"
+      ]
     }
   },
   {
@@ -158,7 +189,14 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: nature observation, AI-shaped adjectives"
+      "recipe": "blatant-ai: nature observation, AI-shaped adjectives",
+      "dominantTellId": "tapestry_cluster",
+      "evidence": [
+        "weaving its intricate web with remarkable precision",
+        "Each delicate thread it spun",
+        "a testament to nature's quiet artistry",
+        "a glittering mosaic of light"
+      ]
     }
   },
   {
@@ -169,7 +207,14 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: 'tapestry' tell + sacred journey trope"
+      "recipe": "blatant-ai: 'tapestry' tell + sacred journey trope",
+      "dominantTellId": "tapestry_cluster",
+      "evidence": [
+        "Marriage is a sacred tapestry, intricately woven from the threads",
+        "love, trust, and mutual understanding",
+        "a profound journey of two souls intertwining",
+        "ways both subtle and transformative"
+      ]
     }
   },
   {
@@ -180,7 +225,13 @@
     "provenance": {
       "kind": "ai",
       "model": "stand-in (GPT-style)",
-      "recipe": "blatant-ai: first-person reflective free verse"
+      "recipe": "blatant-ai: first-person reflective free verse",
+      "dominantTellId": "ai_vocab_cluster",
+      "evidence": [
+        "at the crossroads of my life",
+        "laden with possibility",
+        "a chance to grow and evolve"
+      ]
     }
   }
 ]

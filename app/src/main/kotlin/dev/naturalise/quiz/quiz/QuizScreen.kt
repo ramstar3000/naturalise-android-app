@@ -40,7 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.naturalise.quiz.data.Source
 
 @Composable
-fun QuizScreen(vm: QuizViewModel) {
+fun QuizScreen(vm: QuizViewModel, onOpenTell: (String) -> Unit = {}) {
     val state by vm.ui.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         AnimatedContent(
@@ -55,7 +55,12 @@ fun QuizScreen(vm: QuizViewModel) {
                 is QuizUi.Loading -> Loading()
                 is QuizUi.Error -> ErrorBox(s.message)
                 is QuizUi.Question -> Question(s, onGuess = vm::guess)
-                is QuizUi.Reveal -> RevealView(s, onNext = vm::next)
+                is QuizUi.Reveal -> RevealView(
+                    s = s,
+                    tellLookup = vm::tellFor,
+                    onLearnMore = onOpenTell,
+                    onNext = vm::next,
+                )
             }
         }
     }

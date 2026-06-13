@@ -29,9 +29,11 @@ class StatsStore(private val context: Context) {
                 inProgressScore = prefs[KEY_DAILY_SESSION_SCORE] ?: 0,
                 inProgressStreak = prefs[KEY_DAILY_SESSION_STREAK] ?: 0,
                 inProgressCorrect = prefs[KEY_DAILY_SESSION_CORRECT] ?: 0,
+                inProgressCorrectness = decode(prefs[KEY_DAILY_SESSION_CORRECTNESS]),
                 lastCompletedDate = prefs[KEY_DAILY_LAST_DATE],
                 lastCompletedScore = prefs[KEY_DAILY_LAST_SCORE] ?: 0,
                 lastCompletedCorrect = prefs[KEY_DAILY_LAST_CORRECT] ?: 0,
+                lastCompletedCorrectness = decode(prefs[KEY_DAILY_LAST_CORRECTNESS]),
                 bestScore = prefs[KEY_DAILY_BEST] ?: 0,
                 playedCount = prefs[KEY_DAILY_PLAYED_COUNT] ?: 0,
             ),
@@ -61,6 +63,7 @@ class StatsStore(private val context: Context) {
         score: Int,
         streak: Int,
         correct: Int,
+        correctness: List<Boolean>,
     ) {
         context.dataStore.edit { prefs ->
             prefs[KEY_DAILY_SESSION_DATE] = date
@@ -68,14 +71,21 @@ class StatsStore(private val context: Context) {
             prefs[KEY_DAILY_SESSION_SCORE] = score
             prefs[KEY_DAILY_SESSION_STREAK] = streak
             prefs[KEY_DAILY_SESSION_CORRECT] = correct
+            prefs[KEY_DAILY_SESSION_CORRECTNESS] = encode(correctness)
         }
     }
 
-    suspend fun finaliseDaily(date: String, score: Int, correct: Int) {
+    suspend fun finaliseDaily(
+        date: String,
+        score: Int,
+        correct: Int,
+        correctness: List<Boolean>,
+    ) {
         context.dataStore.edit { prefs ->
             prefs[KEY_DAILY_LAST_DATE] = date
             prefs[KEY_DAILY_LAST_SCORE] = score
             prefs[KEY_DAILY_LAST_CORRECT] = correct
+            prefs[KEY_DAILY_LAST_CORRECTNESS] = encode(correctness)
             if (score > (prefs[KEY_DAILY_BEST] ?: 0)) prefs[KEY_DAILY_BEST] = score
             prefs[KEY_DAILY_PLAYED_COUNT] = (prefs[KEY_DAILY_PLAYED_COUNT] ?: 0) + 1
             prefs.remove(KEY_DAILY_SESSION_DATE)
@@ -83,8 +93,22 @@ class StatsStore(private val context: Context) {
             prefs.remove(KEY_DAILY_SESSION_SCORE)
             prefs.remove(KEY_DAILY_SESSION_STREAK)
             prefs.remove(KEY_DAILY_SESSION_CORRECT)
+            prefs.remove(KEY_DAILY_SESSION_CORRECTNESS)
         }
     }
+
+    suspend fun resetAll() {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+            prefs[KEY_ONBOARDING] = true
+        }
+    }
+
+    private fun encode(correctness: List<Boolean>): String =
+        correctness.joinToString("") { if (it) "1" else "0" }
+
+    private fun decode(raw: String?): List<Boolean> =
+        raw.orEmpty().map { it == '1' }
 
     private companion object {
         val KEY_PERSONAL_BEST = intPreferencesKey("personal_best")
@@ -100,9 +124,11 @@ class StatsStore(private val context: Context) {
         val KEY_DAILY_SESSION_SCORE = intPreferencesKey("daily_session_score")
         val KEY_DAILY_SESSION_STREAK = intPreferencesKey("daily_session_streak")
         val KEY_DAILY_SESSION_CORRECT = intPreferencesKey("daily_session_correct")
+        val KEY_DAILY_SESSION_CORRECTNESS = stringPreferencesKey("daily_session_correctness")
         val KEY_DAILY_LAST_DATE = stringPreferencesKey("daily_last_date")
         val KEY_DAILY_LAST_SCORE = intPreferencesKey("daily_last_score")
         val KEY_DAILY_LAST_CORRECT = intPreferencesKey("daily_last_correct")
+        val KEY_DAILY_LAST_CORRECTNESS = stringPreferencesKey("daily_last_correctness")
         val KEY_DAILY_BEST = intPreferencesKey("daily_best")
         val KEY_DAILY_PLAYED_COUNT = intPreferencesKey("daily_played_count")
     }
@@ -125,9 +151,11 @@ data class DailyStats(
     val inProgressScore: Int,
     val inProgressStreak: Int,
     val inProgressCorrect: Int,
+    val inProgressCorrectness: List<Boolean>,
     val lastCompletedDate: String?,
     val lastCompletedScore: Int,
     val lastCompletedCorrect: Int,
+    val lastCompletedCorrectness: List<Boolean>,
     val bestScore: Int,
     val playedCount: Int,
 )

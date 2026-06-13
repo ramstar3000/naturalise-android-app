@@ -21,6 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,9 +33,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.naturalise.quiz.data.Provenance
 import dev.naturalise.quiz.data.Source
+import dev.naturalise.quiz.data.Tell
 
 @Composable
-fun RevealView(s: QuizUi.Reveal, onNext: () -> Unit) {
+fun RevealView(
+    s: QuizUi.Reveal,
+    tellLookup: suspend (String?) -> Tell?,
+    onLearnMore: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    val tellId = s.item.provenance.dominantTellId.takeIf { s.item.source == Source.AI }
+    var tell by remember(s.item.id) { mutableStateOf<Tell?>(null) }
+    LaunchedEffect(s.item.id) { tell = tellLookup(tellId) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -45,6 +60,14 @@ fun RevealView(s: QuizUi.Reveal, onNext: () -> Unit) {
             Verdict(correct = s.correct, scoreDelta = s.score.scoreDelta)
             Spacer(Modifier.height(28.dp))
             AnswerRow(chosen = s.chosen, actual = s.item.source)
+            tell?.let { t ->
+                Spacer(Modifier.height(24.dp))
+                AiTellCard(
+                    tell = t,
+                    evidence = s.item.provenance.evidence,
+                    onLearnMore = { onLearnMore(t.id) },
+                )
+            }
             Spacer(Modifier.height(24.dp))
             ProvenanceCard(s.item.provenance)
             Spacer(Modifier.height(20.dp))

@@ -35,6 +35,8 @@ fun HomeScreen(
     onEndless: () -> Unit,
     onDaily: () -> Unit,
     onStats: () -> Unit,
+    onGlossary: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val stats by statsStore.stats.collectAsStateWithLifecycle(initialValue = null)
     Column(
@@ -69,10 +71,22 @@ fun HomeScreen(
             onClick = onEndless,
         )
         ModeCard(
+            title = "Tells library",
+            subtitle = "Learn the AI patterns. Spot them faster.",
+            emphasised = false,
+            onClick = onGlossary,
+        )
+        ModeCard(
             title = "Stats",
             subtitle = "Your accuracy, streaks, and history.",
             emphasised = false,
             onClick = onStats,
+        )
+        ModeCard(
+            title = "Settings",
+            subtitle = "Sounds, daily reminder, reset.",
+            emphasised = false,
+            onClick = onSettings,
         )
     }
 }

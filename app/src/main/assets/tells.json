@@ -1,0 +1,158 @@
+[
+  {
+    "id": "tapestry_cluster",
+    "name": "Tapestry cluster",
+    "oneLiner": "Reaches for the same handful of metaphors: tapestry, threads, woven, intricate.",
+    "whatToLookFor": "Large-model writing leans hard on a small cluster of safe textile and architecture metaphors — life is a tapestry, ideas are threads, experiences are woven, journeys are intricate. A single mention is fine, but when two or three pile up in a short passage, you're reading an LLM hedging towards 'sounds profound'.",
+    "evidenceCues": [
+      "Words like tapestry, threads, woven, intricate, mosaic appearing together",
+      "Abstract nouns paired with textile verbs (woven from, threaded through)",
+      "Used for topics that have nothing to do with cloth or art"
+    ],
+    "beforeExample": "Marriage is a sacred tapestry, intricately woven from the threads of love, trust, and mutual understanding.",
+    "afterExample": "Marriage is a long argument that occasionally agrees with itself."
+  },
+  {
+    "id": "inflated_symbolism",
+    "name": "Inflated symbolism",
+    "oneLiner": "Treats ordinary things as if they were quietly profound.",
+    "whatToLookFor": "AI writing reaches for capital-M Meaning where none was asked for. A coffee shop becomes a stage for fate; an ember in the chest stands in for hope; a spider's web is a testament to nature's artistry. The clue is the gap between the size of the object and the weight of the claim.",
+    "evidenceCues": [
+      "Words like 'testament', 'profound', 'sacred', 'transformative'",
+      "Mundane objects assigned cosmic significance",
+      "Adjectives doing the work the noun should do"
+    ],
+    "beforeExample": "Each delicate thread it spun was a testament to nature's quiet artistry.",
+    "afterExample": "It spun the web because that is what spiders do."
+  },
+  {
+    "id": "rule_of_three",
+    "name": "Rule of three",
+    "oneLiner": "Lists in threes, every time, with the same metronomic rhythm.",
+    "whatToLookFor": "A tell of training on smooth prose: nearly every list is a triplet, and the items are abstract nouns of similar length. Real writers vary — two items, four, an awkward five. LLMs almost never do.",
+    "evidenceCues": [
+      "Three abstract nouns joined by commas and 'and'",
+      "Items all the same grammatical shape",
+      "Threes repeating across consecutive sentences"
+    ],
+    "beforeExample": "It is about embracing the journey, learning from every step, and continuously evolving.",
+    "afterExample": "It's about getting there, mostly, and not minding the bits in between."
+  },
+  {
+    "id": "em_dash_overuse",
+    "name": "Em-dash overuse",
+    "oneLiner": "Reaches for the em-dash where a comma or full stop would do.",
+    "whatToLookFor": "LLMs love the em-dash because it lets them paste together two half-thoughts without committing to either. More than one or two per paragraph, especially around abstract noun phrases, is a tell. Human writers tend to alternate — comma, full stop, semicolon — instead of leaning on the same hyphen.",
+    "evidenceCues": [
+      "Multiple em-dashes in a short passage",
+      "Em-dashes used to glue abstract phrases rather than to interrupt",
+      "The dash followed by 'it's about', 'a recognition that', or similar"
+    ],
+    "beforeExample": "Success is not just about reaching the destination — it's about embracing the journey — every step a chance to grow.",
+    "afterExample": "Success is not just reaching the destination. It's the bit before."
+  },
+  {
+    "id": "ai_vocab_cluster",
+    "name": "AI vocabulary cluster",
+    "oneLiner": "Defaults to the same small bag of words: navigate, embrace, transformative, profound.",
+    "whatToLookFor": "Aggregate sampling pushes a handful of words to the top: navigate, embrace, journey, transformative, profound, resonate, foster, leverage. None is wrong on its own. Together in three sentences they're a fingerprint.",
+    "evidenceCues": [
+      "Two or more of: navigate, embrace, transformative, profound, journey",
+      "'Resonates with', 'fosters a sense of', 'leverages'",
+      "Verbs that sound like a TED talk speaker biography"
+    ],
+    "beforeExample": "It empowers us to navigate uncertainty with grace, reminding us that every challenge presents an opportunity for transformative growth.",
+    "afterExample": "It helps. Sometimes. Usually after the fact."
+  },
+  {
+    "id": "vague_attribution",
+    "name": "Vague attribution",
+    "oneLiner": "Says 'many believe' or 'it is often said' instead of naming a source.",
+    "whatToLookFor": "When the model doesn't know who said something, it hides behind passive attribution. 'It has been said,' 'many argue,' 'studies suggest' — without ever naming the somebody, the argument, or the study. Real writing either cites or owns the claim.",
+    "evidenceCues": [
+      "'It is often said', 'many believe', 'studies suggest'",
+      "Claims without any human, paper, or year attached",
+      "Passive constructions where a name would fit"
+    ],
+    "beforeExample": "It is often said that hope is the quiet engine of human endurance.",
+    "afterExample": "Hope keeps people going. Ask any nurse."
+  },
+  {
+    "id": "negative_parallelism",
+    "name": "Negative parallelism",
+    "oneLiner": "Defines a thing by what it is not, then by what it is.",
+    "whatToLookFor": "A signature LLM rhythm: 'X is not just about A — it's about B.' It feels balanced but rarely earns the contrast. Once you see it, you see it everywhere in AI text.",
+    "evidenceCues": [
+      "'Not just A — it's B'",
+      "'More than X, it is Y'",
+      "Hollow contrast where A and B mean roughly the same thing"
+    ],
+    "beforeExample": "Success is not just about reaching the destination — it's about embracing the journey.",
+    "afterExample": "Success is finishing what you started without ruining anything else."
+  },
+  {
+    "id": "promotional_language",
+    "name": "Promotional language",
+    "oneLiner": "Sounds like marketing copy even when the topic isn't a product.",
+    "whatToLookFor": "Words that belong on a software landing page leak into prose: 'empowers', 'unlocks', 'transformative', 'cutting-edge', 'best version of yourself'. The sentence does not describe; it sells.",
+    "evidenceCues": [
+      "Verbs like empowers, unlocks, elevates, revolutionises",
+      "Superlatives without measurable claims",
+      "'Best version of yourself' / 'next level'"
+    ],
+    "beforeExample": "Continuously evolving into the best version of yourself.",
+    "afterExample": "Getting a bit better at it, on the good days."
+  },
+  {
+    "id": "filler_phrases",
+    "name": "Filler phrases",
+    "oneLiner": "Stuffs in 'at its core', 'in essence', 'a profound recognition that'.",
+    "whatToLookFor": "Words that add no information but feel like they do. 'At its core', 'in essence', 'fundamentally', 'a recognition that' — these are how the model warms up before getting to its (often empty) point.",
+    "evidenceCues": [
+      "'At its core', 'in essence', 'fundamentally'",
+      "'A profound recognition that', 'a quiet acknowledgement'",
+      "Long noun phrases where a single noun would do"
+    ],
+    "beforeExample": "Optimism, at its core, is a profound recognition that life's possibilities are vast.",
+    "afterExample": "Optimism. You either have it or you don't."
+  },
+  {
+    "id": "hollow_contrast",
+    "name": "Hollow contrast",
+    "oneLiner": "Pairs opposites that don't actually pull against each other.",
+    "whatToLookFor": "AI writing loves the shape of contrast — 'both subtle and transformative', 'simple yet profound', 'quiet but powerful' — without the substance. The two halves don't argue with each other; they decorate.",
+    "evidenceCues": [
+      "'Both X and Y' where X and Y aren't opposites",
+      "'Simple yet profound', 'quiet but powerful'",
+      "Decorative balance without a real trade-off"
+    ],
+    "beforeExample": "Each enriching the other in ways both subtle and transformative.",
+    "afterExample": "Each made the other slightly less unbearable."
+  },
+  {
+    "id": "superficial_ing_analysis",
+    "name": "Superficial -ing analyses",
+    "oneLiner": "Strings -ing verbs in a row to fake forward motion.",
+    "whatToLookFor": "When the model isn't sure what it thinks, it lines up present participles — exploring, embracing, weaving, fostering — to imitate momentum. Reads fluent, says little.",
+    "evidenceCues": [
+      "Three or more -ing verbs in one sentence",
+      "Participles modifying abstract nouns",
+      "No actual subject doing the action"
+    ],
+    "beforeExample": "Exploring possibility, embracing change, and weaving meaning into every moment.",
+    "afterExample": "She tried things. Most of them failed."
+  },
+  {
+    "id": "passive_voice_distance",
+    "name": "Passive distance",
+    "oneLiner": "Removes the actor so nobody has to be accountable.",
+    "whatToLookFor": "Sentences where the agent is hidden behind a passive: 'mistakes were made', 'lessons can be drawn', 'it is felt that'. Useful in lab reports, suspicious in prose claiming emotion.",
+    "evidenceCues": [
+      "Was/were + past participle with no agent",
+      "'It is believed', 'it can be felt'",
+      "Abstract subjects doing emotional work ('autumn's embrace is laid')"
+    ],
+    "beforeExample": "As autumn's gentle embrace is laid upon a world that cannot last.",
+    "afterExample": "Autumn arrives. The leaves get on with it."
+  }
+]

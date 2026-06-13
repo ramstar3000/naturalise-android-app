@@ -7,6 +7,9 @@ import dev.naturalise.quiz.data.ContentRepository
 import dev.naturalise.quiz.data.Item
 import dev.naturalise.quiz.data.Source
 import dev.naturalise.quiz.data.StatsStore
+import dev.naturalise.quiz.data.Tell
+import dev.naturalise.quiz.data.TellsRepository
+import dev.naturalise.quiz.feedback.FeedbackController
 import dev.naturalise.quiz.score.ScoreResult
 import dev.naturalise.quiz.score.scoreGuess
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +30,7 @@ sealed interface DailyUi {
         val score: Int,
         val correct: Int,
         val total: Int,
+        val correctness: List<Boolean>,
     ) : DailyUi
     data class Question(
         val item: Item,
@@ -52,14 +56,19 @@ sealed interface DailyUi {
         val total: Int,
         val date: String,
         val isPersonalBest: Boolean,
+        val correctness: List<Boolean>,
     ) : DailyUi
 }
 
 class DailyViewModel(
     private val repo: ContentRepository,
     private val stats: StatsStore,
+    private val tells: TellsRepository,
+    private val feedback: FeedbackController?,
     private val clock: () -> LocalDate = LocalDate::now,
 ) : ViewModel() {
+
+    suspend fun tellFor(id: String?): Tell? = tells.byId(id)
 
     private val _ui = MutableStateFlow<DailyUi>(DailyUi.Loading)
     val ui: StateFlow<DailyUi> = _ui.asStateFlow()
@@ -69,6 +78,7 @@ class DailyViewModel(
     private var cumulative = 0
     private var correctCount = 0
     private var roundIndex = 0
+    private val correctness = mutableListOf<Boolean>()
     private var today: String = ""
 
     init { viewModelScope.launch { bootstrap() } }
@@ -87,6 +97,7 @@ class DailyViewModel(
                     score = snap.daily.lastCompletedScore,
                     correct = snap.daily.lastCompletedCorrect,
                     total = ROUNDS_PER_DAY,
+                    correctness = snap.daily.lastCompletedCorrectness,
                 )
                 return
             }
@@ -96,8 +107,11 @@ class DailyViewModel(
                 cumulative = snap.daily.inProgressScore
                 streak = snap.daily.inProgressStreak
                 correctCount = snap.daily.inProgressCorrect
+                correctness.clear()
+                correctness.addAll(snap.daily.inProgressCorrectness)
             } else {
                 roundIndex = 0; cumulative = 0; streak = 0; correctCount = 0
+                correctness.clear()
             }
             emitQuestion()
         } catch (t: Throwable) {
@@ -112,6 +126,8 @@ class DailyViewModel(
         cumulative += result.scoreDelta
         streak = result.newStreak
         if (correct) correctCount += 1
+        correctness += correct
+        if (correct) feedback?.playCorrect() else feedback?.playWrong()
         _ui.value = DailyUi.Reveal(
             item = item,
             chosen = chosen,
@@ -130,13 +146,19 @@ class DailyViewModel(
         viewModelScope.launch {
             if (roundIndex >= ROUNDS_PER_DAY) {
                 val previousBest = stats.stats.first().daily.bestScore
-                stats.finaliseDaily(date = today, score = cumulative, correct = correctCount)
+                stats.finaliseDaily(
+                    date = today,
+                    score = cumulative,
+                    correct = correctCount,
+                    correctness = correctness.toList(),
+                )
                 _ui.value = DailyUi.Summary(
                     score = cumulative,
                     correct = correctCount,
                     total = ROUNDS_PER_DAY,
                     date = today,
                     isPersonalBest = cumulative > previousBest,
+                    correctness = correctness.toList(),
                 )
             } else {
                 stats.saveDailyProgress(
@@ -145,6 +167,7 @@ class DailyViewModel(
                     score = cumulative,
                     streak = streak,
                     correct = correctCount,
+                    correctness = correctness.toList(),
                 )
                 emitQuestion()
             }
@@ -166,10 +189,12 @@ class DailyViewModel(
     class Factory(
         private val repo: ContentRepository,
         private val stats: StatsStore,
+        private val tells: TellsRepository,
+        private val feedback: FeedbackController?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            DailyViewModel(repo, stats) as T
+            DailyViewModel(repo, stats, tells, feedback) as T
     }
 }
 

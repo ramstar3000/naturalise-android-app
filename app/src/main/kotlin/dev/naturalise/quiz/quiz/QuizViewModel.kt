@@ -7,6 +7,9 @@ import dev.naturalise.quiz.data.ContentRepository
 import dev.naturalise.quiz.data.Item
 import dev.naturalise.quiz.data.Source
 import dev.naturalise.quiz.data.StatsStore
+import dev.naturalise.quiz.data.Tell
+import dev.naturalise.quiz.data.TellsRepository
+import dev.naturalise.quiz.feedback.FeedbackController
 import dev.naturalise.quiz.score.ScoreResult
 import dev.naturalise.quiz.score.scoreGuess
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +40,11 @@ sealed interface QuizUi {
 class QuizViewModel(
     private val repo: ContentRepository,
     private val stats: StatsStore,
+    private val tells: TellsRepository,
+    private val feedback: FeedbackController?,
 ) : ViewModel() {
+
+    suspend fun tellFor(id: String?): Tell? = tells.byId(id)
 
     private val _ui = MutableStateFlow<QuizUi>(QuizUi.Loading)
     val ui: StateFlow<QuizUi> = _ui.asStateFlow()
@@ -68,6 +75,7 @@ class QuizViewModel(
         val result = scoreGuess(correct, state.streak)
         val newSession = state.sessionScore + result.scoreDelta
         val newPb = maxOf(state.personalBest, newSession)
+        if (correct) feedback?.playCorrect() else feedback?.playWrong()
         viewModelScope.launch {
             stats.recordRound(
                 scoreDelta = result.scoreDelta,
@@ -105,9 +113,11 @@ class QuizViewModel(
     class Factory(
         private val repo: ContentRepository,
         private val stats: StatsStore,
+        private val tells: TellsRepository,
+        private val feedback: FeedbackController?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            QuizViewModel(repo, stats) as T
+            QuizViewModel(repo, stats, tells, feedback) as T
     }
 }
