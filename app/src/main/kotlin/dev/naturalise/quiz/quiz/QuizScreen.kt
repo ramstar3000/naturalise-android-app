@@ -1,5 +1,7 @@
 package dev.naturalise.quiz.quiz
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,19 +15,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.naturalise.quiz.data.Source
@@ -45,61 +47,67 @@ fun QuizScreen(vm: QuizViewModel) {
 
 @Composable private fun Loading() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(
+            color = MaterialTheme.colorScheme.primary,
+            strokeWidth = 2.dp,
+            modifier = Modifier.size(28.dp),
+        )
     }
 }
 
 @Composable private fun ErrorBox(message: String) {
-    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Text(message, style = MaterialTheme.typography.bodyLarge)
+    Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = Alignment.Center) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
 private fun Question(s: QuizUi.Question, onGuess: (Source) -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         TopBar(streak = s.streak, sessionScore = s.sessionScore, personalBest = s.personalBest)
+
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
         ) {
-            AssistChip(
-                onClick = {},
-                label = { Text(s.item.topic) },
-                colors = AssistChipDefaults.assistChipColors(),
-            )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(40.dp))
+            TopicPill(s.item.topic)
+            Spacer(Modifier.height(20.dp))
             Text(
                 "Human, or AI?",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(Modifier.height(20.dp))
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    s.item.bodyText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(20.dp),
-                )
-            }
+            Spacer(Modifier.height(28.dp))
+            PassageCard(s.item.bodyText)
         }
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ChoiceButton(
                 label = "Human",
+                primary = true,
                 modifier = Modifier.weight(1f),
                 onClick = { onGuess(Source.HUMAN) },
             )
             ChoiceButton(
                 label = "AI",
+                primary = false,
                 modifier = Modifier.weight(1f),
                 onClick = { onGuess(Source.AI) },
             )
@@ -108,14 +116,69 @@ private fun Question(s: QuizUi.Question, onGuess: (Source) -> Unit) {
 }
 
 @Composable
-private fun ChoiceButton(label: String, modifier: Modifier, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.height(60.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(),
+private fun TopicPill(topic: String) {
+    Surface(
+        shape = RoundedCornerShape(100),
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        Text(
+            topic.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun PassageCard(body: String) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
+        )
+    }
+}
+
+@Composable
+private fun ChoiceButton(
+    label: String,
+    primary: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    if (primary) {
+        Button(
+            onClick = onClick,
+            modifier = modifier.height(58.dp),
+            shape = shape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+        }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier.height(58.dp),
+            shape = shape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.onBackground,
+            ),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
@@ -124,9 +187,12 @@ private fun TopBar(streak: Int, sessionScore: Int, personalBest: Int) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Stat(label = "Score", value = sessionScore.toString())
+        Divider()
         Stat(label = "Streak", value = streak.toString())
+        Divider()
         Stat(label = "Best", value = personalBest.toString())
     }
 }
@@ -134,7 +200,26 @@ private fun TopBar(streak: Int, sessionScore: Int, personalBest: Int) {
 @Composable
 private fun Stat(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelSmall)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+@Composable
+private fun Divider() {
+    Box(
+        Modifier
+            .size(width = 1.dp, height = 28.dp)
+            .clip(RoundedCornerShape(1.dp))
+            .background(MaterialTheme.colorScheme.outlineVariant),
+    )
 }
