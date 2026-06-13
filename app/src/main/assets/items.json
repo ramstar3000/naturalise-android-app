@@ -1,0 +1,186 @@
+[
+  {
+    "id": "h-bierce-optimism",
+    "topic": "aphorism",
+    "bodyText": "The doctrine, or belief, that everything is beautiful, including what is ugly, everything good, especially the bad, and everything right that is wrong.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Ambrose Bierce",
+      "work": "The Devil's Dictionary, entry 'OPTIMISM' (1911)",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Devil%27s_Dictionary"
+    }
+  },
+  {
+    "id": "h-twain-adam",
+    "topic": "aphorism",
+    "bodyText": "Adam was but human—this explains it all. He did not want the apple for the apple's sake, he wanted it only because it was forbidden. The mistake was in not forbidding the serpent; then he would have eaten the serpent.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Mark Twain",
+      "work": "Pudd'nhead Wilson's Calendar (1894)",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Tragedy_of_Pudd%27nhead_Wilson"
+    }
+  },
+  {
+    "id": "h-dickinson-hope",
+    "topic": "poem",
+    "bodyText": "Hope is the thing with feathers\nThat perches in the soul,\nAnd sings the tune without the words,\nAnd never stops at all,\nAnd sweetest in the gale is heard;\nAnd sore must be the storm\nThat could abash the little bird\nThat kept so many warm.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Emily Dickinson",
+      "work": "Poems, Series 2 (1891)",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/12242"
+    }
+  },
+  {
+    "id": "h-whitman-spider",
+    "topic": "poem",
+    "bodyText": "A noiseless patient spider,\nI mark'd where on a little promontory it stood isolated,\nMark'd how to explore the vacant vast surrounding,\nIt launch'd forth filament, filament, filament, out of itself,\nEver unreeling them, ever tirelessly speeding them.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Walt Whitman",
+      "work": "Leaves of Grass (1891-92)",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/1322"
+    }
+  },
+  {
+    "id": "h-chekhov-lady",
+    "topic": "short_story",
+    "bodyText": "It was said that a new person had appeared on the sea-front: a lady with a little dog. Dmitri Dmitritch Gurov, who had by then been a fortnight at Yalta, and so was fairly at home there, had begun to take an interest in new arrivals. Sitting in Verney's pavilion, he saw, walking on the sea-front, a fair-haired young lady of medium height, wearing a béret; a white Pomeranian dog was running behind her.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Anton Chekhov (trans. Constance Garnett)",
+      "work": "The Lady with the Dog (1899)",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Lady_with_the_Dog"
+    }
+  },
+  {
+    "id": "h-austen-pride",
+    "topic": "short_story",
+    "bodyText": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Jane Austen",
+      "work": "Pride and Prejudice (1813)",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/1342"
+    }
+  },
+  {
+    "id": "h-frost-road",
+    "topic": "poem",
+    "bodyText": "Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Robert Frost",
+      "work": "Mountain Interval (1916)",
+      "sourceUrl": "https://www.gutenberg.org/ebooks/29345"
+    }
+  },
+  {
+    "id": "h-wilde-importance",
+    "topic": "aphorism",
+    "bodyText": "I can resist everything except temptation. I have nothing to declare except my genius. The only way to get rid of a temptation is to yield to it.",
+    "source": "human",
+    "provenance": {
+      "kind": "human",
+      "author": "Oscar Wilde",
+      "work": "Lady Windermere's Fan / customs anecdote (collected sayings)",
+      "sourceUrl": "https://en.wikiquote.org/wiki/Oscar_Wilde"
+    }
+  },
+  {
+    "id": "ai-optimism-essay",
+    "topic": "aphorism",
+    "bodyText": "Optimism, at its core, is a profound recognition that life's tapestry is woven from countless threads of possibility. It empowers us to navigate uncertainty with grace, reminding us that every challenge presents an opportunity for transformative growth.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: inflated abstract nouns + tapestry metaphor"
+    }
+  },
+  {
+    "id": "ai-poem-hope",
+    "topic": "poem",
+    "bodyText": "Hope is a quiet ember in the chest,\nA whispered song that lingers in the night,\nIt guides us forward through the deepest test,\nAnd holds us close when shadows dim the light.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: balanced ABAB quatrain on a feelings prompt"
+    }
+  },
+  {
+    "id": "ai-tweet-productivity",
+    "topic": "aphorism",
+    "bodyText": "Success is not just about reaching the destination — it's about embracing the journey, learning from every step, and continuously evolving into the best version of yourself.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: motivational LinkedIn voice"
+    }
+  },
+  {
+    "id": "ai-short-story-coffee",
+    "topic": "short_story",
+    "bodyText": "Sarah stepped into the bustling café, the rich aroma of freshly brewed coffee enveloping her like a warm embrace. As she scanned the room, her eyes met those of a stranger, and in that fleeting moment, she felt an inexplicable connection that would change her life forever.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: opening-paragraph romance cliché"
+    }
+  },
+  {
+    "id": "ai-poem-autumn",
+    "topic": "poem",
+    "bodyText": "The leaves descend in golden cascade,\nWhispering secrets of seasons past,\nAs autumn's gentle embrace is laid\nUpon a world that cannot last.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: seasonal imagery + personification"
+    }
+  },
+  {
+    "id": "ai-spider-natural",
+    "topic": "short_story",
+    "bodyText": "In the quiet corner of an old stone wall, a small spider worked tirelessly, weaving its intricate web with remarkable precision. Each delicate thread it spun was a testament to nature's quiet artistry, transforming the morning dew into a glittering mosaic of light.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: nature observation, AI-shaped adjectives"
+    }
+  },
+  {
+    "id": "ai-marriage-essay",
+    "topic": "aphorism",
+    "bodyText": "Marriage is a sacred tapestry, intricately woven from the threads of love, trust, and mutual understanding. It is a profound journey of two souls intertwining, each enriching the other in ways both subtle and transformative.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: 'tapestry' tell + sacred journey trope"
+    }
+  },
+  {
+    "id": "ai-fork-road",
+    "topic": "poem",
+    "bodyText": "Standing at the crossroads of my life,\nI ponder which path I should take,\nEach choice is laden with possibility,\nEach step a chance to grow and evolve.",
+    "source": "ai",
+    "provenance": {
+      "kind": "ai",
+      "model": "stand-in (GPT-style)",
+      "recipe": "blatant-ai: first-person reflective free verse"
+    }
+  }
+]
