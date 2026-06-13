@@ -3,12 +3,14 @@ package dev.naturalise.quiz.quiz
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import dev.naturalise.quiz.achievements.checkAndAnnounceAchievements
 import dev.naturalise.quiz.data.ContentRepository
 import dev.naturalise.quiz.data.Item
 import dev.naturalise.quiz.data.Source
 import dev.naturalise.quiz.data.StatsStore
 import dev.naturalise.quiz.data.Tell
 import dev.naturalise.quiz.data.TellsRepository
+import dev.naturalise.quiz.data.isHard
 import dev.naturalise.quiz.feedback.FeedbackController
 import dev.naturalise.quiz.score.ScoreResult
 import dev.naturalise.quiz.score.scoreGuess
@@ -26,6 +28,7 @@ sealed interface QuizUi {
         val streak: Int,
         val personalBest: Int,
         val sessionScore: Int,
+        val hardMode: Boolean,
     ) : QuizUi
     data class Reveal(
         val item: Item,
@@ -34,6 +37,7 @@ sealed interface QuizUi {
         val score: ScoreResult,
         val sessionScore: Int,
         val personalBest: Int,
+        val hardMode: Boolean,
     ) : QuizUi
 }
 
@@ -42,6 +46,7 @@ class QuizViewModel(
     private val stats: StatsStore,
     private val tells: TellsRepository,
     private val feedback: FeedbackController?,
+    private val hardOnly: Boolean = false,
 ) : ViewModel() {
 
     suspend fun tellFor(id: String?): Tell? = tells.byId(id)
@@ -56,10 +61,16 @@ class QuizViewModel(
 
     private suspend fun bootstrap() {
         try {
-            pool = repo.loadAll()
-            if (pool.isEmpty()) {
+            val all = repo.loadAll()
+            if (all.isEmpty()) {
                 _ui.value = QuizUi.Error("No quiz items bundled.")
                 return
+            }
+            pool = if (hardOnly) {
+                val hard = all.filter { it.isHard() }
+                if (hard.size >= 6) hard else all
+            } else {
+                all
             }
             val current = stats.stats.first()
             queue = ArrayDeque(pool.shuffled())
@@ -83,6 +94,7 @@ class QuizViewModel(
                 correct = correct,
                 itemId = state.item.id,
             )
+            checkAndAnnounceAchievements(stats, stats.stats.first())
         }
         _ui.value = QuizUi.Reveal(
             item = state.item,
@@ -91,6 +103,7 @@ class QuizViewModel(
             score = result,
             sessionScore = newSession,
             personalBest = newPb,
+            hardMode = hardOnly,
         )
     }
 
@@ -107,6 +120,7 @@ class QuizViewModel(
             streak = streak,
             personalBest = personalBest,
             sessionScore = sessionScore,
+            hardMode = hardOnly,
         )
     }
 
@@ -115,9 +129,10 @@ class QuizViewModel(
         private val stats: StatsStore,
         private val tells: TellsRepository,
         private val feedback: FeedbackController?,
+        private val hardOnly: Boolean = false,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            QuizViewModel(repo, stats, tells, feedback) as T
+            QuizViewModel(repo, stats, tells, feedback, hardOnly) as T
     }
 }

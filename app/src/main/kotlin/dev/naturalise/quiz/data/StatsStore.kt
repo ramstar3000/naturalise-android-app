@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 private val Context.dataStore by preferencesDataStore(name = "naturalise_stats")
 
@@ -23,6 +25,9 @@ class StatsStore(private val context: Context) {
             roundsCorrect = prefs[KEY_CORRECT] ?: 0,
             seenIds = prefs[KEY_SEEN] ?: emptySet(),
             seenOnboarding = prefs[KEY_ONBOARDING] ?: false,
+            dayStreak = prefs[KEY_DAY_STREAK] ?: 0,
+            streakFreezes = prefs[KEY_STREAK_FREEZES] ?: 0,
+            unlockedAchievements = prefs[KEY_ACHIEVEMENTS] ?: emptySet(),
             daily = DailyStats(
                 inProgressDate = prefs[KEY_DAILY_SESSION_DATE],
                 inProgressRound = prefs[KEY_DAILY_SESSION_ROUND] ?: 0,
@@ -82,18 +87,44 @@ class StatsStore(private val context: Context) {
         correctness: List<Boolean>,
     ) {
         context.dataStore.edit { prefs ->
+            val previousDate = prefs[KEY_DAILY_LAST_DATE]
+            val previousStreak = prefs[KEY_DAY_STREAK] ?: 0
+            val previousFreezes = prefs[KEY_STREAK_FREEZES] ?: 0
+            val today = runCatching { LocalDate.parse(date) }.getOrNull()
+            val prev = previousDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+            val (newStreak, newFreezes) = nextDayStreak(
+                today = today,
+                previous = prev,
+                previousStreak = previousStreak,
+                previousFreezes = previousFreezes,
+            )
+
+            // Earn a freeze every 7-day milestone you cross going up.
+            val crossed = (newStreak / 7) - (previousStreak / 7)
+            val earnedFreezes = if (newStreak > previousStreak) maxOf(crossed, 0) else 0
+
             prefs[KEY_DAILY_LAST_DATE] = date
             prefs[KEY_DAILY_LAST_SCORE] = score
             prefs[KEY_DAILY_LAST_CORRECT] = correct
             prefs[KEY_DAILY_LAST_CORRECTNESS] = encode(correctness)
             if (score > (prefs[KEY_DAILY_BEST] ?: 0)) prefs[KEY_DAILY_BEST] = score
             prefs[KEY_DAILY_PLAYED_COUNT] = (prefs[KEY_DAILY_PLAYED_COUNT] ?: 0) + 1
+            prefs[KEY_DAY_STREAK] = newStreak
+            prefs[KEY_STREAK_FREEZES] = newFreezes + earnedFreezes
             prefs.remove(KEY_DAILY_SESSION_DATE)
             prefs.remove(KEY_DAILY_SESSION_ROUND)
             prefs.remove(KEY_DAILY_SESSION_SCORE)
             prefs.remove(KEY_DAILY_SESSION_STREAK)
             prefs.remove(KEY_DAILY_SESSION_CORRECT)
             prefs.remove(KEY_DAILY_SESSION_CORRECTNESS)
+        }
+    }
+
+    suspend fun unlockAchievements(ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ACHIEVEMENTS] = (prefs[KEY_ACHIEVEMENTS] ?: emptySet()) + ids.toSet()
         }
     }
 
@@ -119,6 +150,9 @@ class StatsStore(private val context: Context) {
         val KEY_CORRECT = intPreferencesKey("rounds_correct")
         val KEY_SEEN = stringSetPreferencesKey("seen_ids")
         val KEY_ONBOARDING = booleanPreferencesKey("onboarding_seen")
+        val KEY_DAY_STREAK = intPreferencesKey("day_streak")
+        val KEY_STREAK_FREEZES = intPreferencesKey("streak_freezes")
+        val KEY_ACHIEVEMENTS = stringSetPreferencesKey("achievements")
         val KEY_DAILY_SESSION_DATE = stringPreferencesKey("daily_session_date")
         val KEY_DAILY_SESSION_ROUND = intPreferencesKey("daily_session_round")
         val KEY_DAILY_SESSION_SCORE = intPreferencesKey("daily_session_score")
@@ -134,6 +168,33 @@ class StatsStore(private val context: Context) {
     }
 }
 
+/**
+ * Returns (newDayStreak, remainingFreezes) given today's date and the previous
+ * completion's date. Burns freezes to bridge single-day gaps when available.
+ */
+internal fun nextDayStreak(
+    today: LocalDate?,
+    previous: LocalDate?,
+    previousStreak: Int,
+    previousFreezes: Int,
+): Pair<Int, Int> {
+    if (today == null) return previousStreak to previousFreezes
+    if (previous == null) return 1 to previousFreezes
+    val gapDays = ChronoUnit.DAYS.between(previous, today)
+    return when {
+        gapDays <= 0L -> previousStreak to previousFreezes
+        gapDays == 1L -> (previousStreak + 1) to previousFreezes
+        else -> {
+            val missedDays = (gapDays - 1L).toInt()
+            if (previousStreak > 0 && missedDays <= previousFreezes) {
+                (previousStreak + 1) to (previousFreezes - missedDays)
+            } else {
+                1 to previousFreezes
+            }
+        }
+    }
+}
+
 data class Stats(
     val personalBest: Int,
     val currentStreak: Int,
@@ -142,6 +203,9 @@ data class Stats(
     val roundsCorrect: Int,
     val seenIds: Set<String>,
     val seenOnboarding: Boolean,
+    val dayStreak: Int,
+    val streakFreezes: Int,
+    val unlockedAchievements: Set<String>,
     val daily: DailyStats,
 )
 

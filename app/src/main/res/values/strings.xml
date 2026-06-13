@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Naturalise</string>
+    <!-- Used for the Play Store listing only; not surfaced in-app. -->
+    <string name="play_store_title">Naturalise: Spot AI Writing</string>
 </resources>

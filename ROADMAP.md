@@ -11,13 +11,17 @@ Single quiz screen, scoring + streak persistence, signed AAB. Shipped.
 - Stats screen (personal best, accuracy, by-topic breakdown)
 - Daily challenge — 10 deterministic items per day, same for everyone
 
-## v0.3 — AI tells library
+## v0.3 — AI tells library + retention + virality (shipped)
 
-Educational layer that makes Naturalise different from generic guess-the-source.
-
-- Tells glossary (em-dash overuse, tapestry cluster, inflated symbolism, rule of three, vague attribution, negative parallelism — ~12 patterns ported from the web `/competition` page and the Wikipedia "Signs of AI writing" guide)
-- After-reveal hint that names the dominant tell on AI items
-- Pattern-spotting drills (5-item lessons per tell)
+- Tells library + after-reveal hint card with evidence chips
+- Settings, haptics + sound, daily push notification, interactive onboarding, Wordle-style share text
+- Day-streak + streak freezes (one earned per 7-day milestone, auto-burned to fill 1-day gaps)
+- 12 named achievements + AchievementBus → snackbar on unlock
+- Hard mode (locked behind top streak 10) — heuristic filter on longer / fewer-evidence items
+- Image share card via Compose `rememberGraphicsLayer` → FileProvider → ACTION_SEND
+- Tablet / landscape — content capped at 720.dp width and centered
+- Play Store title resource + `SCREENSHOTS.md` capture guide + `scripts/capture-screenshots.sh`
+- Full API protocol designed in `API_PROTOCOL.md` ready for v0.4+
 
 ## v0.4 — Humanizer client (when the Naturalise API is back)
 

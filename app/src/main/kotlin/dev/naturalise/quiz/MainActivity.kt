@@ -17,12 +17,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,6 +45,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import dev.naturalise.quiz.achievements.AchievementBus
+import dev.naturalise.quiz.achievements.AchievementsScreen
 import dev.naturalise.quiz.daily.DailyScreen
 import dev.naturalise.quiz.daily.DailyViewModel
 import dev.naturalise.quiz.data.ContentRepository
@@ -61,10 +68,12 @@ private object Route {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val ENDLESS = "endless"
+    const val HARD_ENDLESS = "endless_hard"
     const val DAILY = "daily"
     const val STATS = "stats"
     const val GLOSSARY = "glossary"
     const val SETTINGS = "settings"
+    const val ACHIEVEMENTS = "achievements"
     const val TELL_DETAIL = "tell/{id}"
     fun tellDetail(id: String) = "tell/$id"
 }
@@ -113,36 +122,65 @@ private fun AppRoot(
         currentRoute != Route.HOME &&
         currentRoute != Route.ONBOARDING
 
+    val snackbarHost = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        AchievementBus.unlocks.collect { ach ->
+            snackbarHost.showSnackbar(message = "Unlocked: ${ach.title}")
+        }
+    }
+
     Surface(
         color = MaterialTheme.colorScheme.background,
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.systemBars),
     ) {
-        Column(Modifier.fillMaxSize()) {
-            Wordmark(
-                canGoHome = canGoHome,
-                onHome = {
-                    nav.navigate(Route.HOME) {
-                        popUpTo(Route.HOME) { inclusive = false }
-                        launchSingleTop = true
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            // widthIn keeps line lengths legible on tablets and landscape.
+            // Below the cap (phones) it's a no-op.
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxSize(),
+            ) {
+                Wordmark(
+                    canGoHome = canGoHome,
+                    onHome = {
+                        nav.navigate(Route.HOME) {
+                            popUpTo(Route.HOME) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+                Box(Modifier.fillMaxSize()) {
+                    if (statsSnapshot == null) {
+                        // First emission not in yet — render nothing for the split second.
+                    } else {
+                        NavGraph(
+                            nav = nav,
+                            startRoute = startRoute,
+                            repo = repo,
+                            stats = stats,
+                            tells = tells,
+                            settings = settings,
+                            feedback = feedback,
+                        )
                     }
-                },
-            )
-            Box(Modifier.fillMaxSize()) {
-                if (statsSnapshot == null) {
-                    // First emission not in yet — render nothing for the split second.
-                } else {
-                    NavGraph(
-                        nav = nav,
-                        startRoute = startRoute,
-                        repo = repo,
-                        stats = stats,
-                        tells = tells,
-                        settings = settings,
-                        feedback = feedback,
-                    )
                 }
+            }
+            SnackbarHost(
+                hostState = snackbarHost,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(16.dp),
+            ) { data ->
+                Snackbar(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) { Text(data.visuals.message) }
             }
         }
     }
@@ -171,15 +209,24 @@ private fun NavGraph(
             HomeScreen(
                 statsStore = stats,
                 onEndless = { nav.navigate(Route.ENDLESS) },
+                onHardEndless = { nav.navigate(Route.HARD_ENDLESS) },
                 onDaily = { nav.navigate(Route.DAILY) },
                 onStats = { nav.navigate(Route.STATS) },
                 onGlossary = { nav.navigate(Route.GLOSSARY) },
+                onAchievements = { nav.navigate(Route.ACHIEVEMENTS) },
                 onSettings = { nav.navigate(Route.SETTINGS) },
             )
         }
         composable(Route.ENDLESS) {
             val vm: QuizViewModel = viewModel(
-                factory = QuizViewModel.Factory(repo, stats, tells, feedback),
+                factory = QuizViewModel.Factory(repo, stats, tells, feedback, hardOnly = false),
+            )
+            QuizScreen(vm, onOpenTell = openTell)
+        }
+        composable(Route.HARD_ENDLESS) {
+            val vm: QuizViewModel = viewModel(
+                key = "hard",
+                factory = QuizViewModel.Factory(repo, stats, tells, feedback, hardOnly = true),
             )
             QuizScreen(vm, onOpenTell = openTell)
         }
@@ -197,6 +244,9 @@ private fun NavGraph(
         }
         composable(Route.SETTINGS) {
             SettingsScreen(settingsStore = settings, statsStore = stats)
+        }
+        composable(Route.ACHIEVEMENTS) {
+            AchievementsScreen(statsStore = stats)
         }
         composable(
             route = Route.TELL_DETAIL,

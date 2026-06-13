@@ -3,6 +3,7 @@ package dev.naturalise.quiz.daily
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import dev.naturalise.quiz.achievements.checkAndAnnounceAchievements
 import dev.naturalise.quiz.data.ContentRepository
 import dev.naturalise.quiz.data.Item
 import dev.naturalise.quiz.data.Source
@@ -152,6 +153,7 @@ class DailyViewModel(
                     correct = correctCount,
                     correctness = correctness.toList(),
                 )
+                checkAndAnnounceAchievements(stats, stats.stats.first())
                 _ui.value = DailyUi.Summary(
                     score = cumulative,
                     correct = correctCount,

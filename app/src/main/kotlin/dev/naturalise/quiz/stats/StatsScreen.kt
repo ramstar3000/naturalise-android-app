@@ -10,25 +10,43 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.naturalise.quiz.data.StatsStore
+import dev.naturalise.quiz.share.ImageShare
+import dev.naturalise.quiz.share.StreakShareCard
+import kotlinx.coroutines.launch
 
 @Composable
 fun StatsScreen(statsStore: StatsStore) {
-    val stats by statsStore.stats.collectAsStateWithLifecycle(initialValue = null)
+    val stats by statsStore.stats.collectAsState(initial = null)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val layer = rememberGraphicsLayer()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 12.dp),
+            .padding(horizontal = 28.dp, vertical = 12.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Spacer(Modifier.height(8.dp))
@@ -44,12 +62,20 @@ fun StatsScreen(statsStore: StatsStore) {
         } else 0
 
         StatsCard(
+            sectionLabel = "Streaks",
+            rows = listOf(
+                "Day streak" to (s?.dayStreak ?: 0).toString(),
+                "Streak freezes" to (s?.streakFreezes ?: 0).toString(),
+                "Top round streak" to (s?.topStreak ?: 0).toString(),
+            ),
+        )
+
+        StatsCard(
             sectionLabel = "Endless",
             rows = listOf(
                 "Personal best" to (s?.personalBest ?: 0).toString(),
                 "Rounds played" to (s?.roundsPlayed ?: 0).toString(),
                 "Accuracy" to "$accuracyPct%",
-                "Top streak" to (s?.topStreak ?: 0).toString(),
             ),
         )
 
@@ -61,6 +87,49 @@ fun StatsScreen(statsStore: StatsStore) {
                 "Last result" to lastResult(s?.daily?.lastCompletedDate, s?.daily?.lastCompletedScore),
             ),
         )
+
+        Text(
+            "SHARE CARD",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        // The graphicsLayer wrapper records draws on every frame so the
+        // captured bitmap is always fresh — no extra render pass needed.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .drawWithContent {
+                    layer.record { this@drawWithContent.drawContent() }
+                    drawLayer(layer)
+                },
+        ) {
+            if (s != null) StreakShareCard(stats = s)
+        }
+
+        Button(
+            onClick = {
+                val safe = s ?: return@Button
+                scope.launch {
+                    val bitmap = layer.toImageBitmap().asAndroidBitmap()
+                    ImageShare.share(
+                        context = context,
+                        bitmap = bitmap,
+                        filename = "naturalise-streak.png",
+                        subject = "${safe.dayStreak}-day Naturalise streak",
+                    )
+                }
+            },
+            enabled = s != null,
+            modifier = Modifier.fillMaxWidth().height(58.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+        ) { Text("Share card", style = MaterialTheme.typography.titleMedium) }
+
+        Spacer(Modifier.height(16.dp))
     }
 }
 
